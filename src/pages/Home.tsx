@@ -1,18 +1,20 @@
 import { useState } from 'react'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Bookmark, BookOpen, CalendarDays, CircleCheck, Clock3, History, Layers3, Plus, Play, RotateCcw, Sparkles, Target } from 'lucide-react'
-import { type Library } from '../core/db'
+import { setPreferences, type Library } from '../core/db'
 import { isMastered, makeQueue } from '../core/scheduler'
 import { bookParts, chapterForPage, chapterLabel, chapters, type BookPart } from '../core/chapters'
 import { hasFullCard } from '../core/types'
 import { SectionHeading, relativeDate } from '../components/shared'
 import heart from '../assets/heart.webp'
 
-export function Home({ library, now, go, start, load, openTerm }: {
+export function Home({ library, now, go, start, notify, load, openTerm }: {
   library: Library; now: number; go: (page: string) => void
+  notify: (message: string) => void
   start: (kind: 'new' | 'review') => void; load: () => void; openTerm: (id: string) => void
 }) {
   const { terms, cards, statuses, events, preferences } = library
   const queue = makeQueue(terms, cards, events, preferences, now)
+  const size = preferences.batchSize ?? 20
   const full = terms.filter(hasFullCard).length
   const saved = Object.values(statuses).filter(item => item.favorite).length
   const learned = terms.filter(term => isMastered(cards[term.id])).length
@@ -51,17 +53,21 @@ export function Home({ library, now, go, start, load, openTerm }: {
             else go('library')
           }}>
             {hasTerms ? <Play size={15} fill="currentColor"/> : <Plus size={17}/>}
-            {hasTerms ? (queue.reviewBatch.length || queue.newBatch.length ? '开始学习' : '浏览医学词库') : '导入本地词库'}<ArrowRight size={16}/>
+            {hasTerms ? (queue.reviewBatch.length || queue.newBatch.length ? (queue.learned || queue.reviewed ? '继续学习' : '开始学习') : '浏览医学词库') : '导入本地词库'}<ArrowRight size={16}/>
           </button>
         </div>
       </section>
       <section className="panel today">
         <div className="row spread"><h2>今日计划</h2><button className="icon-button" aria-label="每日学习设置" title="每日学习设置" onClick={() => go('settings')}><Target size={18}/></button></div>
-        <p>用几分钟，保持学习节奏。</p>
+        <div className="batch-options" role="group" aria-label="每轮新词数量">
+          <span>每轮新词</span>
+          {Array.from(new Set([10, 20, 30, 50, size])).sort((a,b) => a-b).map(n =>
+            <button key={n} aria-pressed={size === n} onClick={() => void setPreferences({ batchSize: n }).catch(() => notify('每轮数量保存失败'))}>{n}</button>)}
+        </div>
         <button className="today-item" onClick={() => start('new')}><span className="metric-icon clay"><Layers3 size={18}/></span>
-          <span><b>学习新词</b><small>已学 {queue.learned} / {preferences.dailyNew} 个</small></span><strong>{queue.newBatch.length}</strong><ArrowUpRight size={14}/></button>
+          <span><b>学习新词</b><small>今天已学 {queue.learned} 个 · {queue.learned >= preferences.dailyNew ? '已达标' : `目标 ${preferences.dailyNew}`}</small></span><strong>{queue.newBatch.length}</strong><ArrowUpRight size={14}/></button>
         <button className="today-item" onClick={() => start('review')}><span className="metric-icon sage"><RotateCcw size={18}/></span>
-          <span><b>间隔复习</b><small>今天已复习 {queue.reviewed} 个</small></span><strong>{queue.due.length}</strong><ArrowUpRight size={14}/></button>
+          <span><b>间隔复习</b><small>今天已复习 {queue.reviewed} 次</small></span><strong>{queue.due.length}</strong><ArrowUpRight size={14}/></button>
         <button className="text-button today-link" onClick={() => go('stats')}>查看学习记录 <ArrowRight size={15}/></button>
       </section>
     </div>

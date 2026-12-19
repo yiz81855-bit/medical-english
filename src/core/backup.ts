@@ -23,7 +23,7 @@ export async function restoreBackup(raw: string) {
     data.pack.isbn === makePack([]).isbn ? makePack([]) : validatePack(data.pack)
   const termIds = new Set(pack.terms.map(term => term.id))
   const prefs = data.preferences as Preferences
-  if (!prefs || !integer(prefs.dailyNew, 1, 100) || !integer(prefs.dailyReview, 1, 300) ||
+  if (!prefs || (prefs.batchSize !== undefined && !integer(prefs.batchSize, 1, 100)) || !integer(prefs.dailyNew, 1, 100) || !integer(prefs.dailyReview, 1, 300) ||
     !['system', 'light', 'dark'].includes(prefs.theme) || !['en-zh', 'zh-en'].includes(prefs.direction) || typeof prefs.hideChinese !== 'boolean')
     throw new Error('备份的学习设置有误。')
   if (!Array.isArray(data.cards) || !Array.isArray(data.statuses) || !Array.isArray(data.events))

@@ -83,13 +83,14 @@ export interface StudyPack {
 export const ratingLabels = ['陌生', '模糊', '熟悉', '轻松'] as const
 export type RatingIndex = 0 | 1 | 2 | 3
 export interface Preferences {
+  batchSize?: number
   dailyNew: number
   dailyReview: number
   theme: Theme
   direction: Direction
   hideChinese: boolean
 }
-export const defaults: Preferences = { dailyNew: 6, dailyReview: 12, theme: 'system', direction: 'en-zh', hideChinese: false }
+export const defaults: Preferences = { batchSize: 20, dailyNew: 6, dailyReview: 12, theme: 'system', direction: 'en-zh', hideChinese: false }
 
 export interface TermStatus {
   id: string

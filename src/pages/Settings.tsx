@@ -35,8 +35,9 @@ export function Settings({ library, load, notify, install, standalone }: {
     <PageHeading english="Preferences" title="偏好与数据" subtitle="调整学习节奏，管理保存在当前浏览器的词库与记录。"/>
     <div className="settings-grid">
       <section className="panel settings-card"><h2>学习偏好</h2>
-        <NumberSetting key={`n-${preferences.dailyNew}`} label="每日新词" value={preferences.dailyNew} max={100} change={value => void setPreferences({ dailyNew: value }).catch(report)}/>
-        <NumberSetting key={`r-${preferences.dailyReview}`} label="每日复习计划" value={preferences.dailyReview} max={300} change={value => void setPreferences({ dailyReview: value }).catch(report)}/>
+        <NumberSetting key={`b-${preferences.batchSize}`} label="每轮新词" value={preferences.batchSize ?? 20} max={100} change={value => void setPreferences({ batchSize: value }).catch(report)}/>
+        <NumberSetting key={`n-${preferences.dailyNew}`} label="每日新词目标" value={preferences.dailyNew} max={100} change={value => void setPreferences({ dailyNew: value }).catch(report)}/>
+        <NumberSetting key={`r-${preferences.dailyReview}`} label="每轮复习" value={preferences.dailyReview} max={300} change={value => void setPreferences({ dailyReview: value }).catch(report)}/>
         <label className="setting-row">翻卡方向 <select value={preferences.direction} onChange={event => void setPreferences({ direction: event.target.value as Direction }).catch(report)}>
           <option value="en-zh">英译中</option><option value="zh-en">中译英</option></select></label>
         <label className="setting-row">隐藏中文解释 <input type="checkbox" checked={preferences.hideChinese} onChange={event => void setPreferences({ hideChinese: event.target.checked }).catch(report)}/></label>

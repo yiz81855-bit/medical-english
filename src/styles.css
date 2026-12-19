@@ -359,3 +359,12 @@ kbd { display: inline-flex; align-items: center; justify-content: center; gap: 3
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important }
 }
+
+.batch-options, .round-actions { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap }
+.batch-options { margin-top: 12px; font-size: 12px; color: var(--muted) }
+.batch-options span { margin-right: auto }
+.batch-options button { min-width: 32px; min-height: 32px; border-radius: 6px; background: var(--control); border: 1px solid var(--line); font-weight: 600 }
+.batch-options button:hover { border-color: var(--accent) }
+.batch-options button[aria-pressed=true] { background: var(--primary); color: white; border-color: var(--primary) }
+.round-actions { margin-top: 10px; gap: 10px }
+.today-item small { white-space: normal }

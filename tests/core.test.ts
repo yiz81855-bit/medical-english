@@ -60,3 +60,20 @@ test('learn queue prioritizes enhanced cards and supports explicit content filte
   assert.deepEqual(makeQueue([basic, full], {}, [], defaults, now).newBatch.map(item => item.id), [full.id, basic.id])
   assert.deepEqual(makeQueue([basic, full], {}, [], defaults, now, undefined, 'basic').newBatch.map(item => item.id), [basic.id])
 })
+
+test('daily goals do not cap fresh terms or due reviews, including legacy preferences', async () => {
+  const at = Date.now()
+  const terms = Array.from({length: 32}, (_, i) => ({...term, id: 'item-' + i}))
+  const { card } = await nextReview(term.id, undefined, 0, new Date(at - 120000))
+  const cards = { [term.id]: { id: term.id, card, model: fsrsModel } as ScheduledCard }
+  const events = Array.from({length: 18}, (_, i) => ({
+    at, id: String(i), termId: 'past-' + i, type: i < 6 ? 'new' as const : 'review' as const,
+  }))
+  const queue = makeQueue([term, ...terms], cards, events, {...defaults, batchSize: undefined}, at)
+  assert.equal(queue.learned, 6)
+  assert.equal(queue.reviewed, 12)
+  assert.equal(queue.newBatch.length, 20)
+  assert.ok(!queue.newBatch.includes(term))
+  assert.deepEqual(queue.reviewBatch, [term])
+  assert.equal(makeQueue(terms, {}, events, {...defaults, batchSize: 30}, at).newBatch.length, 30)
+})

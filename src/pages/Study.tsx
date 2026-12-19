@@ -1,10 +1,13 @@
 import { useEffect, useState, useRef } from 'react'
 import { ArrowLeft, ArrowRight, Check, Keyboard, Eye, EyeOff, RotateCcw, Repeat2 } from 'lucide-react'
 import { estimateReviews, recordReview, setPreferences, type Library } from '../core/db'
-import { ratingLabels, subjectName, type RatingIndex, type Term } from '../core/types'
+import { makeQueue } from '../core/scheduler'
+import { inChapter, type BookChapter } from '../core/chapters'
+import { type Subject, type StudyDepth, ratingLabels, subjectName, type RatingIndex, type Term } from '../core/types'
 import { Empty, PageHeading, SaveButton, Speak, TermBody } from '../components/shared'
 
-export function Study({ ids, type, library, notify, back, context, selectTerm, toggle }: {
+export function Study({ ids, type, library, notify, back, context, subject, chapter, depth, more, now, selectTerm, toggle }: {
+  subject?: Subject; chapter?: BookChapter; depth: StudyDepth; now: number; more: (kind: 'new' | 'review') => void
   ids: string[]; type: 'new' | 'review'; library: Library; notify: (s: string) => void
   back: () => void; context?: string; selectTerm: (term: Term) => void; toggle: (id: string) => void
 }) {
@@ -34,6 +37,7 @@ export function Study({ ids, type, library, notify, back, context, selectTerm, t
       setFlipped(false)
       setIntervals([])
       setPosition(position + 1)
+      window.scrollTo(0, 0)
     } catch (error) { notify(error instanceof Error ? error.message : '保存失败') }
     finally { guard.current = false; setBusy(false) }
   }
@@ -55,10 +59,28 @@ export function Study({ ids, type, library, notify, back, context, selectTerm, t
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  if (!term) return <><PageHeading english="Study Session" title={type === 'new' ? '学习新词' : '间隔复习'}/>
-    <Empty title={position ? '本轮学习完成' : ids.length ? '本轮词条已变更' : '当前没有可学习的卡片'}
-      message={position ? `已保存 ${position} 次评分。到期后再来复习。` : '可以返回概览，或者在词库按系统浏览。'}
-      action={<button className="button primary" onClick={back}><Check size={16}/> {context ? '返回词库' : '返回概览'}</button>}/></>
+  if (!term) {
+    const pool = chapter ? library.terms.filter(item => inChapter(item, chapter)) : library.terms
+    const queue = makeQueue(pool, library.cards, library.events, preferences, now, subject, depth)
+    const fresh = queue.newBatch.length
+    const due = queue.reviewBatch.length
+    const finished = position === ids.length
+    const message = [
+      context, position ? `已保存 ${position} 次评分` : '',
+      `剩余新词 ${queue.available.length} 个`, `到期复习 ${queue.due.length} 张`,
+    ].filter(Boolean).join(' · ')
+    const actions = type === 'new' ? (['new', 'review'] as const) : (['review', 'new'] as const)
+    return <><PageHeading english="Study Session" title={type === 'new' ? '学习新词' : '间隔复习'}/>
+    <Empty title={!finished ? '本轮词条已变更' : position ? '本轮学习完成' : type === 'new' ? '当前范围暂无新词' : '暂无到期卡片'}
+      message={message}
+      action={<div className="round-actions">
+        {actions.filter(kind => kind === 'new' ? fresh : due).map((kind, i) =>
+          <button key={kind} className={i ? 'button outline' : 'button primary'} onClick={() => more(kind)}>
+            {kind === 'new' ? `继续学 ${fresh} 个新词` : `复习 ${due} 张到期卡片`} <ArrowRight size={16}/>
+          </button>)}
+        <button className="button quiet" onClick={back}><Check size={16}/> {context ? '返回词库' : '返回概览'}</button>
+      </div>}/></>
+  }
   const newToEnglish = preferences.direction === 'zh-en'
   const linked = library.terms.filter(item => term.related.includes(item.id))
 

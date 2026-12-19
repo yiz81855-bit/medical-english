@@ -52,7 +52,7 @@ export function App() {
   const [prefersDark, setPrefersDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
   const [standalone, setStandalone] = useState(matchMedia('(display-mode: standalone)').matches)
   const [install, setInstall] = useState<InstallEvent | null>(null)
-  const [session, setSession] = useState<{ key: string; ids: string[]; type: 'new' | 'review'; backTo: string; context?: string }>()
+  const [session, setSession] = useState<{ key: string; ids: string[]; type: 'new' | 'review'; backTo: string; context?: string; subject?: Subject; chapter?: BookChapter; depth: StudyDepth; fromLibrary: boolean }>()
   const file = useRef<HTMLInputElement>(null)
   const menuTrigger = useRef<HTMLButtonElement>(null)
   const navRegion = useRef<HTMLElement>(null)
@@ -142,7 +142,8 @@ export function App() {
     const queue = makeQueue(pool, library.cards, library.events, library.preferences, Date.now(), subject, depth)
     const terms = type === 'new' ? queue.newBatch : queue.reviewBatch
     const context = chapter ? chapterLabel(chapter) : subject ? subjectName(subject) : fromLibrary ? '医学词库' : undefined
-    setSession({ type, key: crypto.randomUUID(), ids: terms.map(item => item.id),
+    window.scrollTo(0, 0)
+    setSession({ type, subject, chapter, depth, fromLibrary, key: crypto.randomUUID(), ids: terms.map(item => item.id),
       backTo: chapter ? `library?chapter=${chapter.number}` : subject ? `library?subject=${subject}` : fromLibrary ? 'library' : 'home', context })
     go('study')
   }
@@ -212,8 +213,9 @@ export function App() {
     start={(type, depth) => start(type, selectedSubject, selectedChapter, depth, true)} openTerm={openTerm} save={save}
     add={() => setDialog('new-term')}/>
   else if (page === 'study') main = session ? <Study key={session.key} ids={session.ids} type={session.type} library={library} notify={notify}
-    context={session.context} back={() => { setSession(undefined); go(session.backTo) }} selectTerm={openTerm} toggle={save}/> : <Empty title="开始间隔复习"
-      message={library.terms.length ? `有 ${due.due.length} 张卡片到期，已按今日计划安排。` : '导入词库后，即可回顾到期卡片。'}
+    context={session.context} subject={session.subject} chapter={session.chapter} depth={session.depth} now={now}
+    more={kind => start(kind, session.subject, session.chapter, session.depth, session.fromLibrary)} back={() => { setSession(undefined); go(session.backTo) }} selectTerm={openTerm} toggle={save}/> : <Empty title="开始间隔复习"
+      message={library.terms.length ? `有 ${due.due.length} 张卡片到期，每轮最多复习 ${library.preferences.dailyReview} 张。` : '导入词库后，即可回顾到期卡片。'}
       action={<button className="button primary" onClick={() => start('review')}>开始复习 <ArrowRight size={16}/></button>}/>
   else if (page === 'quiz') main = <Quiz key={path} library={library} termSets={params.get('view') === 'wrong' ? wrongPool : library.terms}
     wrongOnly={params.get('view') === 'wrong'} go={go} notify={notify} openTerm={openTerm}/>
@@ -221,7 +223,7 @@ export function App() {
   else if (page === 'cases' || page === 'literature') main = <ReadingPage kind={page} id={child} library={library} go={go} openTerm={openTerm}/>
   else if (page === 'stats') main = <StatsPage library={library} now={now} openTerm={openTerm}/>
   else if (page === 'settings') main = <Settings library={library} load={showImport} notify={notify} install={install} standalone={standalone}/>
-  else main = <Home library={library} now={now} go={go} start={start} load={showImport} openTerm={openTermId}/>
+  else main = <Home notify={notify} library={library} now={now} go={go} start={start} load={showImport} openTerm={openTermId}/>
 
   const searchResults = query.trim() ? searchTerms(library.terms, query).slice(0, 12) : []
   return <div className="app-shell">

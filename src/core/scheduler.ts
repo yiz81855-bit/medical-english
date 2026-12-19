@@ -44,7 +44,7 @@ export function makeQueue(terms: Term[], cards: Record<string, ScheduledCard>, e
     Number(hasFullCard(b)) - Number(hasFullCard(a)) || a.page - b.page || a.en.localeCompare(b.en))
   return {
     due, available, learned, reviewed,
-    reviewBatch: due.slice(0, Math.max(0, config.dailyReview - reviewed)),
-    newBatch: available.slice(0, Math.max(0, config.dailyNew - learned)),
+    reviewBatch: due.slice(0, config.dailyReview),
+    newBatch: available.slice(0, config.batchSize ?? 20),
   }
 }
