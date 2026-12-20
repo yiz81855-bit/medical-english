@@ -58,7 +58,7 @@ export function LibraryPage({ library, subject, changeSubject, chapter, changeCh
 
   return <>
     <PageHeading english={chapter?.english ?? (isLibrary ? 'Medical Lexicon' : 'My Notebook')} title={chapter ? chapterLabel(chapter) : isLibrary ? '医学词库' : '生词本'}
-      subtitle={chapter ? `原书第 ${chapter.start}–${chapter.end} 页，搜索范围限本章。` : isLibrary ? '按原书章节浏览，并按英文、中文或拼写变体搜索。' : '收藏想记住的词，集中练习还不熟悉的义项。'}
+      subtitle={chapter ? `原书第 ${chapter.start}–${chapter.end} 页，搜索范围限本章。` : undefined}
       action={isLibrary ? <div className="row page-actions"><button className="button outline" onClick={load}><Upload size={17}/> 导入词库</button>
         <button className="button outline" onClick={add}><Plus size={17}/> 添加原书词条</button></div> :
         filter === 'wrong' && <button className="button primary" onClick={() => go('quiz?view=wrong')}>练习错词 <ArrowRight size={16}/></button>}/>

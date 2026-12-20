@@ -184,8 +184,8 @@ export function App() {
     } catch (error) { notify(error instanceof Error ? error.message : '读取待核片段失败。') }
   }
   async function applyBookPack(pack: Awaited<ReturnType<typeof readLocalPack>>) {
-    const { added, fixed, linked, enriched, skipped } = await importLocalPack(pack)
-    const updates = [added ? `已导入 ${added} 个词条` : '', fixed ? `已校正 ${fixed} 个词条` : '', linked ? `已补齐 ${linked} 个词的章节` : '',
+    const { added, fixed, linked, enriched, skipped, rootsAdded } = await importLocalPack(pack)
+    const updates = [rootsAdded ? `新增 ${rootsAdded} 项词根词缀` : '', added ? `已导入 ${added} 个词条` : '', fixed ? `已校正 ${fixed} 个词条` : '', linked ? `已补齐 ${linked} 个词的章节` : '',
       enriched ? `已补齐 ${enriched} 个词的学习字段` : '', skipped ? `保留 ${skipped} 个本地词条` : ''].filter(Boolean)
     notify(updates.length ? updates.join('，') + '。' : '本机词库已经是当前版本。')
     setDialog(undefined)
@@ -219,7 +219,7 @@ export function App() {
       action={<button className="button primary" onClick={() => start('review')}>开始复习 <ArrowRight size={16}/></button>}/>
   else if (page === 'quiz') main = <Quiz key={path} library={library} termSets={params.get('view') === 'wrong' ? wrongPool : library.terms}
     wrongOnly={params.get('view') === 'wrong'} go={go} notify={notify} openTerm={openTerm}/>
-  else if (page === 'roots') main = <RootsPage library={library} openTerm={openTerm} go={go}/>
+  else if (page === 'roots') main = <RootsPage library={library} openTerm={openTerm} load={showImport}/>
   else if (page === 'cases' || page === 'literature') main = <ReadingPage kind={page} id={child} library={library} go={go} openTerm={openTerm}/>
   else if (page === 'stats') main = <StatsPage library={library} now={now} openTerm={openTerm}/>
   else if (page === 'settings') main = <Settings library={library} load={showImport} notify={notify} install={install} standalone={standalone}/>

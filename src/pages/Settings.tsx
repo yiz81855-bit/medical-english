@@ -32,7 +32,7 @@ export function Settings({ library, load, notify, install, standalone }: {
   }
 
   return <>
-    <PageHeading english="Preferences" title="偏好与数据" subtitle="调整学习节奏，管理保存在当前浏览器的词库与记录。"/>
+    <PageHeading english="Preferences" title="偏好与数据"/>
     <div className="settings-grid">
       <section className="panel settings-card"><h2>学习偏好</h2>
         <NumberSetting key={`b-${preferences.batchSize}`} label="每轮新词" value={preferences.batchSize ?? 20} max={100} change={value => void setPreferences({ batchSize: value }).catch(report)}/>

@@ -101,13 +101,15 @@ export async function importLocalPack(pack: StudyPack) {
   return db.transaction('rw', [db.terms, db.roots, db.sources], async () => {
     const result = planLocalPack(await db.terms.toArray(), pack)
     if (result.terms.length) await db.terms.bulkPut(result.terms)
+    let rootsAdded = 0
     if (pack.roots.length) {
       const roots = new Set((await db.roots.toArray()).map(root => root.id))
       const additions = pack.roots.filter(root => !roots.has(root.id))
+      rootsAdded = additions.length
       if (additions.length) await db.roots.bulkAdd(additions)
     }
     if (pack.pending) await db.sources.put({ id: 'book', pending: pack.pending })
-    return result
+    return { ...result, rootsAdded }
   })
 }
 

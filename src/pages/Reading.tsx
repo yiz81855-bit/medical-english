@@ -11,11 +11,10 @@ export function ReadingPage({ kind, id, library, go, openTerm }: {
   const list = kind === 'cases' ? cases : articles
   const current = list.find(item => item.id === id)
   return current ? <ReadText key={current.id} current={current} kind={kind} terms={library.terms} go={go} openTerm={openTerm}/> : <>
-    <PageHeading english={kind === 'cases' ? 'Clinical Reading' : 'Research English'} title={kind === 'cases' ? '临床病例' : '文献英语'}
-      subtitle={kind === 'cases' ? '阅读原创模拟病例，点击划线术语联动本地词库。' : '用原创短篇熟悉医学论文中的表述与推理。'}/>
+    <PageHeading english={kind === 'cases' ? 'Clinical Reading' : 'Research English'} title={kind === 'cases' ? '临床病例' : '文献英语'}/>
     <div className="module-grid">{list.map(item => <button className="panel module-card reading-card" key={item.id} onClick={() => go(`${kind}/${item.id}`)}>
       <span className="metric-icon sage">{kind === 'cases' ? <SubjectIcon id={item.subject}/> : <FileText size={18}/>}</span>
-      <div className="english" lang="en">{item.title}</div><h2>{item.titleZh}</h2><p>{item.intro}</p><ArrowRight size={17}/></button>)}</div>
+      <div className="english" lang="en">{item.title}</div><h2>{item.titleZh}</h2><ArrowRight size={17}/></button>)}</div>
   </>
 }
 
@@ -24,10 +23,12 @@ function ReadText({ current, kind, terms, go, openTerm }: {
 }) {
   const [translate, setTranslate] = useState(false)
   const [answer, setAnswer] = useState<number>()
+  const list = kind === 'cases' ? cases : articles
+  const next = list[list.indexOf(current) + 1]
   const focusedTerms = current.termIds
   const lookup = focusedTerms ? terms.filter(term => focusedTerms.includes(term.id)) : terms
   return <>
-    <PageHeading english={kind === 'cases' ? 'Clinical Reading' : 'Research English'} title={current.titleZh} subtitle={current.intro}
+    <PageHeading english={kind === 'cases' ? 'Clinical Reading' : 'Research English'} title={current.titleZh}
       action={<button className="button outline" onClick={() => go(kind)}><ArrowLeft size={16}/> 返回列表</button>}/>
     <article className="panel reader">
       <div className="row spread"><span className="pill accent">{kind === 'cases' ? <Stethoscope size={14}/> : <BookOpen size={14}/>}
@@ -46,7 +47,10 @@ function ReadText({ current, kind, terms, go, openTerm }: {
         {current.options.map((option, index) => <button key={option} lang="en" onClick={() => setAnswer(index)}
           className={answer === undefined ? '' : index === current.correct ? 'correct' : index === answer ? 'incorrect' : ''}>{option}</button>)}
       </div>{answer !== undefined && <p role="status" className="reader-translation">{answer === current.correct ? '回答正确。' : '再看看原文。'}{current.explanation}</p>}</section>
-      <a className="text-button" href={current.source} target="_blank" rel="noreferrer">阅读参考来源 <ArrowRight size={15}/></a>
+      <div className="row spread reader-nav"><a className="text-button" href={current.source} target="_blank" rel="noreferrer">阅读参考来源 <ArrowRight size={15}/></a>
+        <button className="button outline" onClick={() => go(next ? `${kind}/${next.id}` : kind)}>
+          {next ? '下一篇' : '返回列表'} <ArrowRight size={16}/>
+        </button></div>
     </article>
   </>
 }

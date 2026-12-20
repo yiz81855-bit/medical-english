@@ -5,24 +5,24 @@ import { isMastered } from '../core/scheduler'
 import { localDay, subjects, type Term } from '../core/types'
 import { Empty, PageHeading, SectionHeading, relativeDate } from '../components/shared'
 
-export function RootsPage({ library, openTerm, go }: { library: Library; openTerm: (term: Term) => void; go: (s: string) => void }) {
+export function RootsPage({ library, openTerm, load }: { library: Library; openTerm: (term: Term) => void; load: () => void }) {
   const [filter, setFilter] = useState('')
   const [kind, setKind] = useState('')
   const shown = library.roots.filter(root => (!kind || root.kind === kind) &&
     (root.label.toLowerCase().includes(filter.trim().toLowerCase()) || root.zh.includes(filter.trim())))
   return <>
-    <PageHeading english="Word Formation" title="词根与词缀" subtitle="把词素与书中术语连起来，观察它们如何改变词义。"/>
+    <PageHeading english="Word Formation" title="词根与词缀" action={<button className="button outline" onClick={load}>导入词库</button>}/>
     <div className="library-tools"><div className="search-field"><Hash size={17}/><input type="search" aria-label="搜索词素"
       placeholder="搜索词根、词缀或含义" value={filter} onChange={event => setFilter(event.target.value)}/></div>
-      <select aria-label="筛选词素类型" value={kind} onChange={event => setKind(event.target.value)}><option value="">全部类型</option>
-        <option>词根</option><option>前缀</option><option>后缀</option></select></div>
+      <select aria-label="筛选词素类型" value={kind} onChange={event => setKind(event.target.value)}><option value="">全部类型（{library.roots.length}）</option>
+        {['词根','前缀','后缀'].map(type => <option key={type} value={type}>{type}（{library.roots.filter(item => item.kind === type).length}）</option>)}</select></div>
     {shown.length ? <div className="module-grid roots-grid">{shown.map(root => {
       const linked = library.terms.filter(term => term.parts.includes(root.id))
       return <article key={root.id} className="panel root-card"><div className="row spread"><span className="pill accent">{root.kind}</span><small className="muted">第 {root.page} 页</small></div>
         <h2 lang="en" className="english">{root.label}</h2><h3>{root.zh}</h3><p>{root.note}</p>
-        <div className="chips">{linked.map(term => <button key={term.id} onClick={() => openTerm(term)}>{term.en}<ArrowRight size={13}/></button>)}</div></article>
+        <div className="chips">{linked.slice(0, 5).map(term => <button key={term.id} onClick={() => openTerm(term)}>{term.en}<ArrowRight size={13}/></button>)}{linked.length > 5 && <details><summary>更多例词（{linked.length - 5}）</summary><div className="chips">{linked.slice(5).map(term => <button key={term.id} onClick={() => openTerm(term)}>{term.en}</button>)}</div></details>}</div></article>
     })}</div> : <Empty title={library.roots.length ? '没有匹配的词素' : '尚无词根资料'} message={library.roots.length ? '试试其他关键词或类型。' : '导入含有词根资料的本地 JSON 词库。'}
-      action={!library.roots.length && <button className="button primary" onClick={() => go('settings')}>前往导入</button>}/>}
+      action={!library.roots.length && <button className="button primary" onClick={load}>前往导入</button>}/>}
   </>
 }
 
@@ -37,7 +37,7 @@ export function StatsPage({ library, openTerm, now }: { library: Library; openTe
   })
   const maximum = Math.max(1, ...totals.map(day => day.count))
   return <>
-    <PageHeading english="Learning Activity" title="学习记录" subtitle="每次有效评分与练习都会保存在本机。"/>
+    <PageHeading english="Learning Activity" title="学习记录"/>
     <div className="stats-grid"><section className="panel statistics-card">
       <SectionHeading title="近七日学习" subtitle="新词和复习卡片评分次数" action={<Activity size={19}/>}/>
       <div className="bar-chart">{totals.map(day => <div key={day.label}><small>{day.count}</small><i

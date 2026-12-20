@@ -37,7 +37,7 @@ export function Home({ library, now, go, start, notify, load, openTerm }: {
 
   return <>
     <div className="welcome">
-      <div><div className="eyebrow"><ActivityMark/> 学习空间</div><h1>学习概览</h1><p>按《医学英语词汇学习手册（第 2 版）》章节积累术语。</p></div>
+      <div><div className="eyebrow"><ActivityMark/> 学习空间</div><h1>学习概览</h1></div>
       <span className="date-label"><CalendarDays size={16}/>{date}</span>
     </div>
     <div className="hero-grid">
@@ -46,7 +46,7 @@ export function Home({ library, now, go, start, notify, load, openTerm }: {
         <img className="heart" src={heart} alt="" width="690" height="690"/>
         <div className="hero-content"><div className="hero-label"><span/> DAILY PRACTICE</div>
           <h2>从一个术语，<br/>读懂一个病例。</h2>
-          <p>{hasTerms ? '优先安排到期卡片和带例句的新词。' : '导入本地词库，开始你的第一组医学英语卡片。'}</p>
+
           <button className="button hero-button" onClick={() => {
             if (!hasTerms) load()
             else if (queue.reviewBatch.length || queue.newBatch.length) start(queue.reviewBatch.length ? 'review' : 'new')
@@ -83,7 +83,7 @@ export function Home({ library, now, go, start, notify, load, openTerm }: {
           {page === 'library' && full > 0 && <span className="metric-detail"> · {full} 张完整卡</span>}</span></button>)}
     </div>
     <div className="home-bottom">
-      <section><SectionHeading title="按原书章节学习" subtitle="按原书顺序浏览 28 章，点进去可只学这一章。"
+      <section><SectionHeading title="按原书章节学习"
         action={<button className="text-button" onClick={() => go('library')}>全部词条 <ArrowRight size={15}/></button>}/>
         <div className="tabs chapter-tabs" aria-label="原书分部">
           {bookParts.map(item => <button key={item.id} type="button" aria-pressed={part === item.id}
@@ -110,7 +110,7 @@ export function Home({ library, now, go, start, notify, load, openTerm }: {
             const term = terms.find(item => item.id === event.termId)
             return term && <button key={event.id} className="activity-row" onClick={() => openTerm(term.id)}><Clock3 size={17}/>
               <span><b lang="en">{term.en}</b><small>{relativeDate(event.at)}</small></span><ArrowUpRight size={14}/></button>
-          }) : <div className="recent-empty"><span className="metric-icon sand"><Sparkles size={16}/></span><b>还没有学习记录</b><p>完成一张卡片后，学习记录会出现在这里。</p></div>}
+          }) : <div className="recent-empty"><span className="metric-icon sand"><Sparkles size={16}/></span><b>还没有学习记录</b></div>}
         </div>
       </section>
     </div>
